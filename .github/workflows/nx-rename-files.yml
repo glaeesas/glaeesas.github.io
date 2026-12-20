@@ -1,0 +1,182 @@
+name: Rename the site files to clear names
+
+on:
+  push:
+    paths:
+      - '.github/workflows/nx-rename-files.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  rename:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Rename the site files and update their links
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import base64, gzip
+          from pathlib import Path
+          payload = ''.join(Path('.github/nx-rename.b64').read_text(encoding='ascii').split())
+          script = gzip.decompress(base64.b64decode(payload))
+          assert len(script) == 22675
+          Path('.github/nx-rename.py').write_bytes(script)
+          PY
+          python3 .github/nx-rename.py | tee /tmp/nx-rename.log
+          echo "changed files: $(git status --short | wc -l)"
+
+      - name: Check the renamed site
+        run: |
+          set -euo pipefail
+          fails=0
+          count=0
+          while IFS= read -r -d '' f; do
+            case "$f" in
+              *.js|*.cjs|*.mjs)
+                count=$((count + 1))
+                if ! node --check "$f" > /dev/null 2>&1; then
+                  echo "JS syntax problem: $f"
+                  node --check "$f" 2>&1 | head -5 || true
+                  fails=$((fails + 1))
+                fi
+                ;;
+            esac
+          done < <(find . -path ./.git -prune -o -path ./Games -prune -o -path ./unblockers/GUST -prune -o -path ./unblockers/Helios -prune -o -path ./unblockers/NautilusOS -prune -o -type f -print0)
+          echo "JS files checked: $count, failures: $fails"
+          test "$fails" -eq 0
+
+          python3 - <<'PY'
+          import html.parser, importlib.util, os, posixpath, urllib.parse
+          from pathlib import Path
+
+          spec = importlib.util.spec_from_file_location('nx_rename', '.github/nx-rename.py')
+          m = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(m)
+          root = Path('.')
+          errs = []
+          for old, new in m.RENAMES.items():
+              if not (root / new).is_file():
+                  errs.append('missing new file: ' + new)
+              oldp = root / old
+              if old in m.SCRIPT_SHIMS:
+                  target = m.SCRIPT_SHIMS[old]
+                  if not (root / target.lstrip('/')).is_file() or target not in oldp.read_text(encoding='utf-8'):
+                      errs.append('bad script shim: ' + old)
+              elif old in m.WORKER_SHIMS:
+                  target = m.WORKER_SHIMS[old]
+                  if not (root / target.lstrip('/')).is_file() or target not in oldp.read_text(encoding='utf-8'):
+                      errs.append('bad worker shim: ' + old)
+              elif old in m.PAGE_REDIRECTS:
+                  target = m.PAGE_REDIRECTS[old]
+                  if not (oldp.parent / target).is_file() or 'location.replace' not in oldp.read_text(encoding='utf-8'):
+                      errs.append('bad redirect: ' + old)
+              elif oldp.exists():
+                  errs.append('old path still exists: ' + old)
+          for req in ['index.html', '404.html', 'robots.txt', 'sitemap.xml', '.nojekyll', 'package.json',
+                      'package-lock.json', 'vercel.json', 'version.json', 'sdk.js', 'js/all.js',
+                      'api/login.js', 'api/moderate.js', 'ad-sw.js', 'JS/adblock.js',
+                      'JS/nx-close-guard.js', 'JS/nx-audio-watchdog.js', 'JS/cdn-resilient.js',
+                      'JS/nx-start-hint.js', 'JS/tos-gate.js', 'js/tos-gate.js', 'emulator/loader.js',
+                      'chat/sw.js', 'chat/push-notification-worker.js', 'ad-blocker-service-worker.js']:
+              if not (root / req).is_file():
+                  errs.append('missing fixed or compat file: ' + req)
+          assert not errs, errs[:10]
+
+          skip_prefix = ('unblockers/GUST/', 'unblockers/Helios/', 'unblockers/NautilusOS/', 'Games/', '.git/', '.github/')
+
+          class Refs(html.parser.HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.refs = []
+              def handle_starttag(self, tag, attrs):
+                  if tag in ('a', 'link', 'script', 'img', 'source', 'iframe', 'audio', 'video', 'embed', 'object'):
+                      for k, v in attrs:
+                          if k in ('src', 'href') and v:
+                              self.refs.append(v)
+
+          def exists(path):
+              p = root / path
+              return p.is_file() or (p.is_dir() and (p / 'index.html').is_file())
+
+          def resolve(base_rel, ref):
+              ref = ref.strip()
+              if not ref or ref.startswith(('#', 'data:', 'mailto:', 'tel:', 'javascript:', 'blob:', 'about:')):
+                  return None
+              if ref.startswith('//'):
+                  return None
+              if ref.startswith(('http://', 'https://')):
+                  sp = urllib.parse.urlsplit(ref)
+                  if sp.netloc not in ('glaeesas.github.io', 'www.glaeesas.github.io'):
+                      return None
+                  return urllib.parse.unquote(sp.path).lstrip('/') or 'index.html'
+              ref = urllib.parse.unquote(ref.split('#')[0].split('?')[0])
+              if not ref or ref.startswith('{{') or '${' in ref or ref.startswith('<'):
+                  return None
+              if ref.startswith('/'):
+                  return posixpath.normpath(ref.lstrip('/'))
+              return posixpath.normpath(posixpath.join(posixpath.dirname(base_rel), ref))
+
+          missing = []
+          checked = 0
+          for dirpath, dirnames, filenames in os.walk(root):
+              rel = Path(dirpath).relative_to(root)
+              if rel.parts and rel.parts[0] in ('.git', 'Games', 'node_modules', '.github'):
+                  dirnames[:] = []
+                  continue
+              for name in filenames:
+                  p = Path(dirpath) / name
+                  relp = p.relative_to(root).as_posix()
+                  if relp.startswith(skip_prefix) or p.suffix.lower() not in ('.html', '.htm', '.css'):
+                      continue
+                  text = p.read_text(encoding='utf-8', errors='ignore')
+                  if p.suffix.lower() == '.css':
+                      refs = []
+                      for part in text.split('url(')[1:]:
+                          val = part.split(')', 1)[0].strip().strip('"').strip("'")
+                          refs.append(val)
+                  else:
+                      parser = Refs()
+                      parser.feed(text)
+                      refs = parser.refs
+                  for ref in refs:
+                      target = resolve(relp, ref)
+                      if target is None or target.startswith(('Games/', 'api/')):
+                          continue
+                      checked += 1
+                      if not exists(target):
+                          missing.append((relp, ref, target))
+          assert not missing, missing[:10]
+          print('validation passed; local links checked:', checked)
+          PY
+
+      - name: Commit the renamed site and remove the helper files
+        run: |
+          set -euo pipefail
+          rm -f .github/nx-rename.py .github/nx-rename.b64 .github/workflows/nx-rename-files.yml
+          git config user.name "glaeesas"
+          git config user.email "glaeesas@users.noreply.github.com"
+          git add -A
+          echo "staged files: $(git diff --cached --name-only | wc -l)"
+          git diff --cached --stat | tail -1
+          git commit -q -m "Rename the main site's files to clear descriptive names"
+          git log --oneline -1
+          git push origin HEAD:main
