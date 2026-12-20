@@ -38,7 +38,7 @@ jobs:
           from pathlib import Path
           payload = ''.join(Path('.github/nx-rename.b64').read_text(encoding='ascii').split())
           script = gzip.decompress(base64.b64decode(payload))
-          assert len(script) == 22675
+          assert len(script) == 22686
           Path('.github/nx-rename.py').write_bytes(script)
           PY
           python3 .github/nx-rename.py | tee /tmp/nx-rename.log
