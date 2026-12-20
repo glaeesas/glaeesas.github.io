@@ -1,30 +1,13 @@
-/*
- * Compatibility shim.
- * The real Terms of Service gate lives in JS/tos-gate.js. This file only
- * exists because an older copy of it lived here; loading either path gives
- * you the same gate.
- */
+/* Old file name kept so existing game pages and saved links still work.
+   The code lives in /JS/terms-of-service-gate.js. */
 (function () {
-  'use strict';
-
-  if (window.__nxTosGateLoaded || document.getElementById('nx-tos-gate-loader')) return;
-
-  var src = '';
-  try {
-    if (document.currentScript && document.currentScript.src) {
-      src = document.currentScript.src;
-    }
-  } catch (e) {}
-
-  var target;
-  try {
-    target = new URL('../JS/tos-gate.js', src || window.location.href).href;
-  } catch (e) {
-    target = '/JS/tos-gate.js';
+  var src = '/JS/terms-of-service-gate.js?v=20261220names1';
+  if (document.readyState === 'loading') {
+    document.write('<script src="' + src + '"><\/script>');
+    return;
   }
-
-  var script = document.createElement('script');
-  script.id = 'nx-tos-gate-loader';
-  script.src = target;
-  (document.head || document.documentElement).appendChild(script);
+  var s = document.createElement('script');
+  s.src = src;
+  s.async = false;
+  (document.head || document.documentElement).appendChild(s);
 })();

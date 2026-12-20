@@ -1,6 +1,6 @@
 /**
  * Null_X Crosshair Style — minimal-dot
- * Self-contained. Controlled by customcrosshair/loader.js
+ * Self-contained. Controlled by customcrosshair/crosshair-loader.js
  */
 (function() {
     if (window.__nxCrosshairActiveStyle === 'minimal-dot') return;

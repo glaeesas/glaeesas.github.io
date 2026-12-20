@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><script src="/JS/adblock.js?v=20261217members1"></script>
+<head><script src="/JS/ad-blocker.js?v=20261217members1"></script>
   <script>
     (function () {
       var ALLOWED = ["glaeesas.github.io", "localhost", "127.0.0.1", ""];
@@ -119,13 +119,13 @@
 <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Null X</title>
-  <link rel="icon" type="image/png" href="https://glaeesas.github.io/imgs/Screenshot%202026-01-27%208.17.07%20PM.png">
-  <link rel="stylesheet" href="CSS/style.css?v=20261213purple2">
-  <link rel="stylesheet" href="CSS/filters-modal.css?v=20261125filters1">
-  <link rel="stylesheet" href="CSS/upgrade-pack.css?v=20261213xp4">
-  <link rel="stylesheet" href="themes/themes.css?v=20261213purple1">
-  <link rel="stylesheet" href="CSS/black-orange.css?v=20261213purple1">
-  <link rel="stylesheet" href="CSS/nx-members.css?v=20261217members1">
+  <link rel="icon" type="image/png" href="https://glaeesas.github.io/imgs/nullx-logo.png">
+  <link rel="stylesheet" href="CSS/main-site.css?v=20261213purple2">
+  <link rel="stylesheet" href="CSS/game-filter-window.css?v=20261125filters1">
+  <link rel="stylesheet" href="CSS/upgrade-pack-features.css?v=20261213xp4">
+  <link rel="stylesheet" href="themes/theme-palettes.css?v=20261213purple1">
+  <link rel="stylesheet" href="CSS/black-orange-theme.css?v=20261213purple1">
+  <link rel="stylesheet" href="CSS/membership-benefits.css?v=20261217members1">
 
   <script>
     (function() {
@@ -138,15 +138,15 @@
   </script>
 
   <!-- One shared school-site cloak list, then the tab cloak and switches. -->
-  <script src="JS/nx-cloak-list.js?v=20261213cloaks2"></script>
-  <script src="JS/nx-site-prefs.js?v=20261213cloaks2"></script>
-  <script src="JS/nx-members.js?v=20261217members1"></script>
+  <script src="JS/tab-cloak-presets.js?v=20261213cloaks2"></script>
+  <script src="JS/site-preferences.js?v=20261213cloaks2"></script>
+  <script src="JS/membership-benefits.js?v=20261217members1"></script>
 
-  <link rel="stylesheet" href="./BAN/guard.css">
+  <link rel="stylesheet" href="./BAN/account-guard.css">
   <!-- Load the icon font without holding up the page. The icons appear a moment later. -->
   <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" as="style" data-rel="stylesheet" onload="this.onload=null;this.rel=this.dataset.rel">
   <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
-  <script src="/JS/tos-gate.js"></script>
+  <script src="/JS/terms-of-service-gate.js"></script>
   <script src="Games/GameSaveData/auto-save.js?v=20261212loginread2"></script>
   <script src="Games/GameSaveData/cloud-save-hotfix.js?v=20261212loginread2"></script>
 
@@ -562,9 +562,9 @@
       color: #ffffff;
     }
   </style>
-  <link rel="stylesheet" href="CSS/nx-auth.css?v=20261207auth9">
-  <script src="JS/nx-auth.js?v=20261217members2"></script>
-  <script src="JS/nx-handle.js?v=20261213handle2" defer></script>
+  <link rel="stylesheet" href="CSS/sign-in-gate.css?v=20261207auth9">
+  <script src="JS/account-sign-in.js?v=20261217members2"></script>
+  <script src="JS/account-handle.js?v=20261213handle2" defer></script>
 </head>
 <body>
 
@@ -687,7 +687,7 @@
       
     <aside class="left-nav">
       <div class="logo">
-        <img src="imgs/Screenshot 2026-01-27 8.17.07 PM.png" alt="Null_X Logo" class="site-logo">
+        <img src="imgs/nullx-logo.png" alt="Null_X Logo" class="site-logo">
       </div>
         
       <nav>
@@ -780,7 +780,7 @@
           <p style="color: #aaa; margin-bottom: 20px;">Manage your local account settings and save parameters.</p>
 
           <div class="avatar-upload-section">
-            <img id="pfp-preview" src="https://glaeesas.github.io/imgs/download.jpeg" alt="Profile Picture">
+            <img id="pfp-preview" src="https://glaeesas.github.io/imgs/default-profile-picture.jpeg" alt="Profile Picture">
             <div class="upload-inputs">
               <label for="pfp-file-input">Upload Profile Picture</label>
               <input type="file" id="pfp-file-input" accept="image/*">
@@ -832,7 +832,7 @@
 
       <button class="signin-btn" id="signInBtn"><i id="signInBtnIcon" data-nx-icon="login" data-nx-size="18"></i><span id="signInBtnLabel">Sign In</span></button>
       
-      <a href="Settings/settings.html?v=20261209savegate1" class="settings-btn" id="settingsBtn" style="text-decoration: none; display: flex; align-items: center; justify-content: center; text-align: center; gap: 10px;"><i data-nx-icon="settings" data-nx-size="18"></i><span>Settings</span></a>
+      <a href="Settings/settings-page.html?v=20261209savegate1" class="settings-btn" id="settingsBtn" style="text-decoration: none; display: flex; align-items: center; justify-content: center; text-align: center; gap: 10px;"><i data-nx-icon="settings" data-nx-size="18"></i><span>Settings</span></a>
       <a href="premium/index.html" class="settings-btn nx-nav-premium" id="premiumBtn" style="text-decoration: none; display: flex; align-items: center; justify-content: center; text-align: center; gap: 10px;"><i data-nx-icon="star" data-nx-size="18"></i><span>Premium</span></a>
       <a href="polls/index.html" class="settings-btn nx-nav-polls" id="pollsBtn" style="text-decoration: none; display: flex; align-items: center; justify-content: center; text-align: center; gap: 10px;"><span>Polls</span></a>
 
@@ -967,29 +967,29 @@
     document.addEventListener('DOMContentLoaded', () => {
       const loggedUser = localStorage.getItem('chatUser');
       if (loggedUser) {
-        // The @handle prompt now comes from JS/nx-auth.js, which runs on every
+        // The @handle prompt now comes from JS/account-sign-in.js, which runs on every
         // signed-in page and saves the handle with the account's sign-in pass.
         checkForWarnings(loggedUser);
       }
     });
   </script>
   
-  <script src="debug.js" defer></script>
+  <script src="developer-tools.js" defer></script>
 
-    <script src="JS/main.js?v=20261220doe1" defer></script>
-    <script src="JS/fragen-17-games-v2.js?v=20261215close2" defer></script>
-    <script src="JS/filters-modal.js?v=20261125filters1" defer></script>
-  <script src="JS/nx-icons.js?v=20261215close2" defer></script>
-  <script src="JS/nx-close-guard.js?v=20261208all2" defer></script>
-  <script src="JS/nx-lock-hook.js?v=3" defer></script>
-  <script src="JS/upgrade-pack.js?v=20261213xp4" defer></script>
-  <script src="JS/profile-modal.js?v=1" defer></script>
-  <script src="JS/profile-data.js?v=20261217members1" defer></script>
-  <script src="customcrosshair/loader.js"></script>
+    <script src="JS/nullx-app.js?v=20261220doe1" defer></script>
+    <script src="JS/game-catalog-extras.js?v=20261215close2" defer></script>
+    <script src="JS/game-filter-window.js?v=20261125filters1" defer></script>
+  <script src="JS/icon-library.js?v=20261215close2" defer></script>
+  <script src="JS/leave-game-confirmation.js?v=20261208all2" defer></script>
+  <script src="JS/pin-lock-screen.js?v=3" defer></script>
+  <script src="JS/upgrade-pack-features.js?v=20261213xp4" defer></script>
+  <script src="JS/profile-popup.js?v=1" defer></script>
+  <script src="JS/profile-card-controller.js?v=20261217members1" defer></script>
+  <script src="customcrosshair/crosshair-loader.js"></script>
 
-  <script src="themes/themes.js?v=20261217members1"></script>
+  <script src="themes/theme-engine.js?v=20261217members1"></script>
   
-  <script src="./BAN/guard.js"></script>
+  <script src="./BAN/account-guard.js"></script>
   
   
 
@@ -1094,7 +1094,7 @@
           </div>
         <div class="news-card">
             <span class="news-tag">New</span>
-            <p>Terms of Service gate: you must agree once before using the site. Full TOS is under TOS/TOS.html.</p>
+            <p>Terms of Service gate: you must agree once before using the site. Full TOS is under TOS/terms-of-service.html.</p>
             <span class="news-date">Oct. 13</span>
           </div>
         <div class="news-card">
@@ -1141,8 +1141,8 @@
     </div>
   </div>
 
-  <script src="JS/nx-mobile-menu.js?v=20261208mob3" defer></script>
-  <script src="JS/nx-production-notice.js?v=20261211notice2" defer></script>
-  <script src="JS/nx-poll-prompt.js?v=20261218poll3" defer></script>
+  <script src="JS/mobile-navigation-menu.js?v=20261208mob3" defer></script>
+  <script src="JS/production-stopped-notice.js?v=20261211notice2" defer></script>
+  <script src="JS/poll-popup.js?v=20261218poll3" defer></script>
 </body>
 </html>
