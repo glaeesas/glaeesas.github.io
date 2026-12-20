@@ -34,7 +34,8 @@ jobs:
         run: |
           set -euo pipefail
           git clone --depth 1 https://github.com/GLAXYIAS/glaxyias.github.io.git /tmp/nx-source
-          tar -C /tmp/nx-source --exclude=.git -cf - . | tar -C . -xf -
+          tar -C /tmp/nx-source --exclude=.git --exclude=.github -cf - . | tar -C . -xf -
+          test -f .github/workflows/static.yml
           echo "working tree files after copy: $(find . -path ./.git -prune -o -type f -print | wc -l)"
 
       - name: Rewrite the links for glaeesas.github.io
