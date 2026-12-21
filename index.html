@@ -147,8 +147,8 @@
   <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" as="style" data-rel="stylesheet" onload="this.onload=null;this.rel=this.dataset.rel">
   <noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"></noscript>
   <script src="/JS/terms-of-service-gate.js"></script>
-  <script src="Games/GameSaveData/auto-save.js?v=20261212loginread2"></script>
-  <script src="Games/GameSaveData/cloud-save-hotfix.js?v=20261212loginread2"></script>
+  <script src="g/GameSaveData/auto-save.js?v=20261212loginread2"></script>
+  <script src="g/GameSaveData/cloud-save-hotfix.js?v=20261212loginread2"></script>
 
   <style>
     /* =========================================================
@@ -576,8 +576,8 @@
         <span>Checking your account…</span>
       </div>
       <div class="nx-auth-panel" id="nx-auth-panel" hidden>
-        <h1 id="nx-auth-title">Sign in to play</h1>
-        <p class="nx-auth-sub" id="nx-auth-sub">Games and chat are for members only. Sign in to keep playing.</p>
+        <h1 id="nx-auth-title">Sign in to continue</h1>
+        <p class="nx-auth-sub" id="nx-auth-sub">The library and chat are for members only. Sign in to continue.</p>
         <div class="nx-auth-tabs" role="tablist" aria-label="Sign in or create an account">
           <button type="button" role="tab" aria-selected="true" class="is-active" data-mode="signin">Sign in</button>
           <button type="button" role="tab" aria-selected="false" data-mode="signup">Create account</button>
@@ -692,9 +692,9 @@
         
       <nav>
         <a href="#" id="nav-home" class="nav-item active"><i class="fas fa-house" style="margin-right: 8px;"></i>Home</a>
-        <a href="#" id="nav-games" class="nav-item"><i class="fas fa-gamepad" style="margin-right: 8px;"></i>Games</a>
+        <a href="#" id="nav-games" class="nav-item"><i class="fas fa-gamepad" style="margin-right: 8px;"></i>Library</a>
         <a href="#" id="nav-favorites" class="nav-item"><i class="fas fa-star" style="margin-right: 8px;"></i>Favorites</a>
-        <a href="#" id="nav-unblockers" class="nav-item"><i class="fas fa-shield-halved" style="margin-right: 8px;"></i>Unblockers</a>
+        <a href="#" id="nav-unblockers" class="nav-item"><i class="fas fa-shield-halved" style="margin-right: 8px;"></i>Tools</a>
         <a href="#" id="nav-profile" class="nav-item"><i class="fas fa-user" style="margin-right: 8px;"></i>Profile</a>
         <a href="#" id="nav-communications" class="nav-item"><i class="fas fa-comments" style="margin-right: 8px;"></i>Communications</a>
         <a href="#" id="nav-calculator" class="nav-item"><i class="fas fa-calculator" style="margin-right: 8px;"></i>Calculator</a>
@@ -706,7 +706,7 @@
       <header class="top-bar" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
         <div class="greeting" id="greeting">
           <h1 id="welcome-text">Hello, Guest</h1>
-          <p>Find something fun to play.</p>
+          <p>Browse the library.</p>
         </div>
           
         <button type="button" id="system-news-btn" title="System News">
@@ -715,7 +715,7 @@
         </button>
 
         <div class="search-bar">
-          <input type="text" id="searchBar" placeholder="Search games...">
+          <input type="text" id="searchBar" placeholder="Search titles...">
         </div>
           
         <div class="top-bar-stats" style="display: flex; align-items: center; gap: 12px; font-family: monospace; font-size: 13px; flex-shrink: 0;">
@@ -735,7 +735,7 @@
       </header>
 
       <!-- GAME FILTER BUTTONS -->
-      <div class="game-filters-container" id="gameFilterBar" role="group" aria-label="Game filters">
+      <div class="game-filters-container" id="gameFilterBar" role="group" aria-label="Library filters">
         <button type="button" class="filters-trigger" id="filtersTrigger" aria-haspopup="dialog" aria-controls="filtersModal" aria-expanded="false">
           <span>Filters</span>
           <span class="filters-badge" id="filtersBadge" hidden>0</span>
@@ -744,19 +744,19 @@
 
       <section class="hero" id="heroSection" style="position: relative;">
         <div class="hero-content">
-          <span class="badge">Featured</span>
+          <span class="badge">Spotlight</span>
           <h2 id="hero-title">Loading...</h2>
           <h3 id="hero-desc">Please wait...</h3>
             
           <div class="hero-actions">
-            <button class="play-btn" id="playFeatured">Play Now</button>
+            <button class="play-btn" id="playFeatured">Open</button>
             <button class="secondary-btn">Discover More</button>
           </div>
         </div>
       </section>
 
       <div class="random-section">
-        <button class="quick-action-btn" id="randomBtn">Random Game</button>
+        <button class="quick-action-btn" id="randomBtn">Random Pick</button>
       </div>
 
       <section class="section">
@@ -764,14 +764,14 @@
 
         <div class="game-grid" id="favoritesGrid" style="display: none;">
           <div id="favorites-empty-msg" style="grid-column: 1 / -1; text-align: center; color: #888; padding: 40px; font-family: sans-serif; font-size: 1.1rem; border: 2px dashed rgba(255, 138, 0, 0.15); border-radius: 8px;">
-            <i class="fas fa-star" style="color: var(--accent-color, #e07a00); margin-right: 6px;"></i> This room is empty, right click on some games to fill me up!
+            <i class="fas fa-star" style="color: var(--accent-color, #e07a00); margin-right: 6px;"></i> This room is empty, right click on some titles to add them here!
           </div>
         </div>
       </section>
 
       <div id="unblockersSection" style="display: none; padding: 20px; font-family: sans-serif; color: white; width: 100%; box-sizing: border-box;">
-        <h2>Unblockers Portal</h2>
-        <p style="color: #aaa; margin-bottom: 20px;">Deploy your web proxies and private environments.</p>
+        <h2>Tools</h2>
+        <p style="color: #aaa; margin-bottom: 20px;">Open local tools and utilities.</p>
       </div>
 
       <div id="profileSection" style="display: none; padding: 20px; font-family: sans-serif; color: white; width: 100%; box-sizing: border-box;">
@@ -860,14 +860,14 @@
   </div>
 
   <div id="custom-context-menu" style="display: none; position: fixed; z-index: 10000; background: #0a0a0a; border: 1px solid var(--accent-color, #e07a00); border-radius: 6px; width: 160px; box-shadow: 0 4px 12px rgba(0,0,0,0.5);">
-    <div class="context-menu-item" id="ctx-favorite" style="padding: 10px 14px; color: white; cursor: pointer; font-family: sans-serif; font-size: 14px; user-select: none;">Favorite Game</div>
-    <div class="context-menu-item" id="ctx-delete" style="padding: 10px 14px; color: #ff3333; cursor: pointer; font-family: sans-serif; font-size: 14px; border-top: 1px solid #221530; user-select: none;">Delete Game</div>
+    <div class="context-menu-item" id="ctx-favorite" style="padding: 10px 14px; color: white; cursor: pointer; font-family: sans-serif; font-size: 14px; user-select: none;">Pin Item</div>
+    <div class="context-menu-item" id="ctx-delete" style="padding: 10px 14px; color: #ff3333; cursor: pointer; font-family: sans-serif; font-size: 14px; border-top: 1px solid #221530; user-select: none;">Remove Item</div>
   </div>
 
   <div id="delete-modal-overlay" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 20000; align-items: center; justify-content: center;">
     <div class="modal-box" style="text-align: center; background: #0a0a0a; padding: 30px; border-radius: 8px; border: 1px solid var(--accent-color, #e07a00); max-width: 400px; width: 90%; font-family: sans-serif;">
       <h2 style="margin-bottom: 10px; color: white;">Are you sure?</h2>
-      <p style="margin-bottom: 20px; color: #aaa; font-size: 14px;">Do you really want to delete this game? This action cannot be undone.</p>
+      <p style="margin-bottom: 20px; color: #aaa; font-size: 14px;">Do you really want to remove this title? This action cannot be undone.</p>
       <div style="display: flex; gap: 15px; justify-content: center;">
         <button id="confirm-delete-btn" style="padding: 10px 20px; background: #ff3333; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">Yes, Delete</button>
         <button id="cancel-delete-btn" style="padding: 10px 20px; background: #333; color: white; border: none; border-radius: 4px; cursor: pointer;">No, Cancel</button>
@@ -1079,17 +1079,17 @@
       <div class="snm-feed" id="newsFeed">
         <div class="news-card">
             <span class="news-tag">New</span>
-            <p>Upgrade pack: press Ctrl+K to search every game, earn XP and achievements, keep a daily streak, pick up where you left off, and recolour the site from the trophy menu.</p>
+            <p>Upgrade pack: press Ctrl+K to search the library, earn points, keep a daily streak, pick up where you left off, and recolour the site from the menu.</p>
             <span class="news-date">Oct. 21</span>
           </div>
         <div class="news-card">
             <span class="news-tag">Update</span>
-            <p>Game library cleaned: only real pack games + local Games. Virtual grid with square cards, 4 per row. Lag should be much better.</p>
+            <p>Library cleaned: only working items + local pages. Virtual grid with square cards, 4 per row. Lag should be much better.</p>
             <span class="news-date">Oct. 13</span>
           </div>
         <div class="news-card">
             <span class="news-tag">New</span>
-            <p>Settings → Game Display: turn iframes on/off. Some Unity/WebGL games need iframes OFF to load.</p>
+            <p>Settings → Display: turn iframes on/off. Some Unity/WebGL pages need iframes OFF to load.</p>
             <span class="news-date">Oct. 13</span>
           </div>
         <div class="news-card">
@@ -1099,7 +1099,7 @@
           </div>
         <div class="news-card">
             <span class="news-tag">Update</span>
-            <p>Games now load with the Nx / Glaxyias intro, progress bar, ETA, and fun facts while downloading.</p>
+            <p>Pages now open with the Nx / Glaxyias intro, progress bar, ETA, and fun facts while loading.</p>
             <span class="news-date">Oct. 13</span>
           </div>
         <div class="news-card">
@@ -1109,7 +1109,7 @@
           </div>
         <div class="news-card">
             <span class="news-tag">Update</span>
-            <p>Pack games hosted on GitHub (pack-a through pack-j). Old gfiles-only titles removed so dead links stay gone.</p>
+            <p>Collections hosted on GitHub (pack-a through pack-j). Old gfiles-only titles removed so dead links stay gone.</p>
             <span class="news-date">Oct. 12</span>
           </div>
 

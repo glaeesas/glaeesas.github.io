@@ -89,7 +89,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Hide popup on click away
   document.addEventListener('click', () => { contextMenu.style.display = 'none'; });
 
-  // "Unfavorite Game" Action
+  // "Unpin Item" Action
   ctxFavorite.addEventListener('click', () => {
     if (!selectedGameCard) return;
     const title = selectedGameCard.querySelector('h3').textContent;
@@ -98,7 +98,7 @@ document.addEventListener('DOMContentLoaded', () => {
     renderFavorites();
   });
 
-  // "Delete Game" Action -> Launches Modal Prompt
+  // "Remove Item" Action -> Launches Modal Prompt
   ctxDelete.addEventListener('click', () => {
     if (selectedGameCard) {
       deleteModal.style.display = 'flex';

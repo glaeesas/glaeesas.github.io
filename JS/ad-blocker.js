@@ -12,7 +12,8 @@
 (function () {
   try {
     var path = location.pathname || '';
-    var isGame = (path.indexOf('/Games/') === 0 && path.indexOf('/Games/GameSaveData/') !== 0) ||
+    var isGame = (path.indexOf('/g/') === 0 && path.indexOf('/g/GameSaveData/') !== 0) ||
+      (path.indexOf('/Games/') === 0 && path.indexOf('/Games/GameSaveData/') !== 0) ||
       /^\/(?:eagler-forge|eaglercraft[a-z0-9-]*|veck\.io|Bitcoin-clicker)(?:\/|$)/i.test(path);
     if (!isGame) return;
     if (document.querySelector('script[src*="leave-game-confirmation.js"]')) return;
@@ -34,8 +35,9 @@
 (function () {
   try {
     var path = location.pathname || '';
-    if (path.indexOf('/Games/') !== 0) return;
-    if (path.indexOf('/Games/GameSaveData/') === 0) return;
+    var isNewPath = path.indexOf('/g/') === 0 && path.indexOf('/g/GameSaveData/') !== 0;
+    var isOldPath = path.indexOf('/Games/') === 0 && path.indexOf('/Games/GameSaveData/') !== 0;
+    if (!isNewPath && !isOldPath) return;
     if (typeof caches === 'undefined') return;
     var key = location.origin + '/__nx_auth_marker__';
     var maxAge = 2 * 60 * 60 * 1000;
@@ -71,7 +73,7 @@
   // Load the old-Flash repair on game pages so the very first visit works too
   // (the service worker is not in control yet on that first visit).
   try {
-    if (/^\/Games\//i.test(location.pathname) && !document.querySelector('script[src*="flash-game-fix"]')) {
+    if (/^\/(?:g|Games)\//i.test(location.pathname) && !document.querySelector('script[src*="flash-game-fix"]')) {
       var flashFix = document.createElement('script');
       flashFix.src = '/JS/flash-game-fix.js?v=20261204flash5';
       flashFix.defer = true;

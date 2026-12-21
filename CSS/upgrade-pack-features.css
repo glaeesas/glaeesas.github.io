@@ -207,7 +207,7 @@
   to { opacity: 0; transform: translateX(14px); }
 }
 
-/* ---------- Continue playing rail ---------- */
+/* ---------- Recently opened rail ---------- */
 #nxup-rail {
   display: none;
   margin: 16px 16px 4px;

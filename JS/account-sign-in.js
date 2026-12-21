@@ -100,7 +100,7 @@
     SESSION_KEYS.forEach(storageRemove);
   }
 
-  // The door marker for the /Games/ guard in ad-blocker-service-worker.js. It is not the account
+  // The door marker for the /g/ guard in ad-blocker-service-worker.js. It is not the account
   // itself; the real session stays in localStorage. Cache API is used because
   // a worker cannot read localStorage and browsers hide cookies from it.
   function setGameMarker(on) {
@@ -119,7 +119,8 @@
       var params = new URLSearchParams(window.location.search || '');
       if (params.get('nxauth') !== 'required') return '';
       var next = params.get('next') || '';
-      if (next.indexOf('/Games/') !== 0) return '';
+      if (next.indexOf('/Games/') === 0) next = '/g/' + next.slice('/Games/'.length);
+      if (next.indexOf('/g/') !== 0) return '';
       if (next.indexOf('..') !== -1) return '';
       return next;
     } catch (e) {
@@ -265,10 +266,10 @@
       tab.tabIndex = active ? 0 : -1;
     });
 
-    setText(titleEl, mode === 'signup' ? 'Create your account' : 'Sign in to play');
+    setText(titleEl, mode === 'signup' ? 'Create your account' : 'Sign in to continue');
     setText(subEl, mode === 'signup'
       ? 'Pick a username, an @handle and a password. No email needed.'
-      : 'Games and chat are for members only. Sign in with your username or @handle.');
+      : 'The library and chat are for members only. Sign in with your username or @handle.');
 
     var userLabel = document.querySelector('label[for="nx-auth-user"]');
     if (userLabel) userLabel.textContent = mode === 'signup' ? 'Username' : 'Username or @handle';

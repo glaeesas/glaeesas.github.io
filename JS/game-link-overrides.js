@@ -4,8 +4,8 @@
 (function () {
   'use strict';
   var OVERRIDES = {
-    'ace-combat-3': 'Games/ace-combat-3/index.html',
-    'acecombat3': 'Games/acecombat3/index.html'
+    'ace-combat-3': 'g/ace-combat-3/index.html',
+    'acecombat3': 'g/acecombat3/index.html'
   };
 
   function apply() {

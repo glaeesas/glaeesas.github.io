@@ -12,7 +12,7 @@
    4. 45 unlockable achievements with pop-ups and confetti
    5. Personal stats (games played, unique games, play time, favorites, streak)
    6. Daily check-in streak bonus
-   7. "Continue playing" row on the home screen + a daily pick with bonus XP
+   7. "Recently opened" row on the home screen + a daily pick with bonus points
    8. Six colour themes for the site
    9. Back-to-top button
 
@@ -623,8 +623,8 @@
     paletteBtn.type = 'button';
     paletteBtn.className = 'nxup-dock-btn nxup-cmd';
     paletteBtn.id = 'nxup-open-palette';
-    paletteBtn.title = 'Search games & commands (Ctrl+K)';
-    paletteBtn.setAttribute('aria-label', 'Search games and commands');
+    paletteBtn.title = 'Search titles & commands (Ctrl+K)';
+    paletteBtn.setAttribute('aria-label', 'Search titles and commands');
     paletteBtn.textContent = '⌘K';
     paletteBtn.addEventListener('click', function () { openPalette(); });
 
@@ -877,7 +877,7 @@
       state.stats.dailyPicks = num(state.stats.dailyPicks, 0) + 1;
       saveStats();
       addXp(20);
-      toast('gps_fixed', "Today's pick played", '+20 XP bonus', '+20 XP');
+      toast('gps_fixed', "Daily item opened", '+20 point bonus', '+20 points');
     }
 
     checkAchievements();
@@ -1020,7 +1020,7 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* Continue playing rail                                               */
+  /* Recently opened rail                                               */
   /* ------------------------------------------------------------------ */
   var railEl = null;
 
@@ -1032,7 +1032,7 @@
 
     railEl = document.createElement('section');
     railEl.id = 'nxup-rail';
-    railEl.setAttribute('aria-label', 'Continue playing');
+    railEl.setAttribute('aria-label', 'Recently opened');
 
     var daily = document.createElement('div');
     daily.className = 'nxup-daily';
@@ -1044,7 +1044,7 @@
 
     var title = document.createElement('h3');
     title.className = 'nxup-rail-title';
-    title.innerHTML = '<i class="fas fa-clock-rotate-left" aria-hidden="true"></i> Continue playing';
+    title.innerHTML = '<i class="fas fa-clock-rotate-left" aria-hidden="true"></i> Recently opened';
     head.appendChild(title);
 
     var clear = document.createElement('button');
@@ -1056,7 +1056,7 @@
       state.stats.history = [];
       saveStats();
       renderRail();
-      toast('cleaning_services', 'Continue playing cleared', 'It will fill up again as you play');
+      toast('cleaning_services', 'Recent list cleared', 'It will fill up again as you open items');
     });
     head.appendChild(clear);
 
@@ -1115,7 +1115,7 @@
     var text = document.createElement('div');
     text.className = 'nxup-daily-text';
     var small = document.createElement('small');
-    small.textContent = playedToday ? "Today's pick · bonus collected" : "Today's pick · +20 XP bonus";
+    small.textContent = playedToday ? "Daily item · bonus collected" : "Daily item · +20 point bonus";
     var strong = document.createElement('strong');
     strong.textContent = game.title;
     text.appendChild(small);
@@ -1125,8 +1125,8 @@
     var play = document.createElement('button');
     play.type = 'button';
     play.className = 'nxup-daily-play';
-    play.textContent = playedToday ? 'Play again' : 'Play';
-    play.setAttribute('aria-label', 'Play ' + game.title);
+    play.textContent = playedToday ? 'Open again' : 'Open';
+    play.setAttribute('aria-label', 'Open ' + game.title);
     play.addEventListener('click', function () { launchGameSafe(game.id); });
     box.appendChild(play);
   }
@@ -1158,7 +1158,7 @@
       btn.type = 'button';
       btn.className = 'nxup-rail-item';
       btn.title = 'Play ' + title;
-      btn.setAttribute('aria-label', 'Play ' + title);
+      btn.setAttribute('aria-label', 'Open ' + title);
 
       if (image) {
         var img = document.createElement('img');
@@ -1513,11 +1513,11 @@
       return;
     }
 
-    paletteEl = dialogShell('nxup-palette-modal', 'Search games and commands',
+    paletteEl = dialogShell('nxup-palette-modal', 'Search titles and commands',
       '<div class="nxup-palette">' +
         '<input id="nxup-palette-input" type="text" role="combobox" aria-expanded="true" ' +
           'aria-controls="nxup-palette-list" aria-autocomplete="list" autocomplete="off" spellcheck="false" ' +
-          'placeholder="Search games, or type a command…">' +
+          'placeholder="Search titles, or type a command…">' +
         '<div class="nxup-palette-list" id="nxup-palette-list" role="listbox" aria-label="Results"></div>' +
         '<div class="nxup-palette-foot">' +
           '<span><kbd class="nxup-kbd">↑</kbd><kbd class="nxup-kbd">↓</kbd> move</span>' +

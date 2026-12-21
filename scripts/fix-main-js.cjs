@@ -74,7 +74,7 @@ const normTitle = (t) => t.toLowerCase().replace(/\s+/g, ' ').replace(/\s*\(gitl
 const normUrl = (u) => u.trim().replace(/[?#].*$/, '').replace(/^https?:\/\/[^/]+/i, '')
   .replace(/\/index\.html?$/i, '').replace(/\/[A-Za-z0-9_.-]+\.html?$/i, '')
   .replace(/\/+$/, '').toLowerCase();
-const isLocal = (e) => e.url.startsWith('../Games/');
+const isLocal = (e) => e.url.startsWith('../g/');
 
 const drop = new Map(); // index -> reason
 

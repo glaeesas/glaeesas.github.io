@@ -68,7 +68,7 @@
     var orig = window.launchGame;
     window.launchGame = function (gameId) {
       if (!window.NXAuth || !window.NXAuth.isSignedIn()) {
-        if (window.NXAuth) window.NXAuth.open('Sign in to play this game.');
+        if (window.NXAuth) window.NXAuth.open('Sign in to continue.');
         return;
       }
       var game = null;
@@ -79,7 +79,7 @@
       } catch (e) {}
 
       if (isUnityGame(gameId, game) || (game && game.noIframe)) {
-        var src = resolveSrc(game) || (location.origin + '/Games/' + gameId + '/index.html');
+        var src = resolveSrc(game) || (location.origin + '/g/' + gameId + '/index.html');
         console.log('[unity-fix] Opening Unity game directly:', src);
         var w = window.open(src, '_blank');
         if (!w) window.location.href = src;

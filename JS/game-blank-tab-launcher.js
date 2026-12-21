@@ -14,7 +14,7 @@
 
   /* These games must run as a real top-level page, not in the popup shell. */
   var DIRECT_GAMES = {
-    undead_corridor: '/Games/undead-corridor/index.html?direct=2'
+    undead_corridor: '/g/undead-corridor/index.html?direct=2'
   };
 
   /* Loading-screen controller (v2).
@@ -98,7 +98,7 @@
       "Fun factception: this fun fact is loading while the game loads.",
       "GitHub Pages has no loading bar API — we built our own.",
       "The Nx logo is not a Windows error. Probably.",
-      "Unblocked does not mean instant. Physics still applies to bandwidth."
+      "Loading does not mean instant. Physics still applies to bandwidth."
     ];
     var lastFact = '';
     try { lastFact = localStorage.getItem('nx_last_fact_v2') || ''; } catch (e) {}
@@ -646,7 +646,7 @@
 
     window.launchGame = function (gameId) {
       if (!window.NXAuth || !window.NXAuth.isSignedIn()) {
-        if (window.NXAuth) window.NXAuth.open('Sign in to play this game.');
+        if (window.NXAuth) window.NXAuth.open('Sign in to continue.');
         return;
       }
 

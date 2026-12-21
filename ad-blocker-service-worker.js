@@ -5,11 +5,10 @@
  * which an in-page blocker cannot always reach; those requests still pass through this worker.
  * Everything that is not an ad is fetched normally and never cached.
  *
- * Game files live in the nullx-games R2 bucket. A request for /Games/ is answered from the
- * bucket and handed back as if it came from this site, so a game keeps its address, its saves
- * (localStorage belongs to this site) and the close guard / terms gate below. If the bucket
- * cannot answer, the copy on GitHub Pages is used instead, so a bucket problem never takes a
- * game offline.
+ * Game files live in the nullx-games R2 bucket under the old Games/ keys. The public game
+ * path is now /g/. Requests for /g/ are answered from the bucket (mapped to the old Games/
+ * keys) or from the GitHub Pages copy, so a game keeps its saves (localStorage belongs to
+ * this site) and the close guard / terms gate below. Old /Games/ links redirect to /g/.
  */
 var AD_HOSTS = [
   'googlesyndication.com', 'googleadservices.com', 'doubleclick.net', 'googletagmanager.com',
@@ -43,10 +42,10 @@ self.addEventListener('activate', function (event) { event.waitUntil(self.client
 
 
 /* ---- Games hosted in the R2 bucket ---------------------------------------
- * The bucket keeps the same paths the site uses (Games/<folder>/...), so a
- * game's relative asset links keep working without any edits to the game.
- * /Games/GameSaveData/ is site code used by the dashboard and settings pages,
- * not a game, so it stays on GitHub Pages.
+ * The bucket keeps the old Games/<folder>/... keys. Public /g/<folder>/ paths map
+ * to those keys, so a game's relative asset links keep working without any R2 changes.
+ * /g/GameSaveData/ is site code used by the dashboard and settings pages, not a
+ * game, so it stays on GitHub Pages.
  *
  * Game HTML is cached for 5 minutes and everything else for an hour. A longer
  * time would be faster, but a game fixed under the same file names would then
@@ -59,9 +58,19 @@ function isGameUrl(url) {
   try {
     var u = new URL(url);
     if (u.origin !== self.location.origin) return false;
-    if (u.pathname.indexOf('/Games/') !== 0) return false;
-    if (u.pathname.indexOf('/Games/GameSaveData/') === 0) return false;
+    if (u.pathname.indexOf('/g/') !== 0) return false;
+    if (u.pathname.indexOf('/g/GameSaveData/') === 0) return false;
     return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function isLegacyGameUrl(url) {
+  try {
+    var u = new URL(url);
+    if (u.origin !== self.location.origin) return false;
+    return u.pathname.indexOf('/Games/') === 0;
   } catch (e) {
     return false;
   }
@@ -112,11 +121,19 @@ function guardGameAccount(request) {
 }
 
 /* R2 stores objects by exact key and does not turn a directory into index.html,
- * so a game opened as /Games/<folder>/ is asked for as <folder>/index.html here.
+ * so a game opened as /g/<folder>/ is asked for as Games/<folder>/index.html here.
  */
-function bucketPath(pathname) {
-  if (pathname.charAt(pathname.length - 1) === '/') return pathname + 'index.html';
+function bucketSourcePath(pathname) {
+  if (pathname === '/g' || pathname.indexOf('/g/') === 0) {
+    return '/Games' + pathname.slice(2);
+  }
   return pathname;
+}
+
+function bucketPath(pathname) {
+  var key = bucketSourcePath(pathname);
+  if (key.charAt(key.length - 1) === '/') return key + 'index.html';
+  return key;
 }
 
 function looksLikeFile(pathname) {
@@ -135,8 +152,9 @@ function withSiteCache(response) {
   });
 }
 
-function bucketFetch(request) {
+function bucketFetch(request, overridePathname) {
   var u = new URL(request.url);
+  var sitePath = overridePathname || u.pathname;
   var headers = new Headers();
   var range = request.headers.get('range');
   if (range) headers.set('Range', range);
@@ -166,12 +184,12 @@ function bucketFetch(request) {
     return once();
   }
 
-  var wanted = bucketPath(u.pathname);
+  var wanted = bucketPath(sitePath);
   return ask(wanted).then(function (response) {
-    /* An old folder link without the trailing slash: redirect the way GitHub
+    /* A folder link without the trailing slash: redirect the way GitHub
      * Pages does, so the game's relative asset links resolve correctly. */
-    if (response.status === 404 && wanted === u.pathname && !looksLikeFile(u.pathname)) {
-      return Response.redirect(u.origin + u.pathname + '/' + u.search, 301);
+    if (response.status === 404 && wanted === bucketSourcePath(sitePath) && !looksLikeFile(sitePath)) {
+      return Response.redirect(u.origin + sitePath + '/' + u.search, 301);
     }
     return response;
   }).then(function (response) {
@@ -186,15 +204,15 @@ function bucketFetch(request) {
 }
 
 /* Some mirrored files were never copied into R2 or this repository (Ruffle and
- * several Unity builds are examples). Their /Games/_dl/ path still starts with
- * the original CDN host, so that host is the last place to try before giving up.
- * This also keeps working files off R2, which is cheaper.
+ * several Unity builds are examples). Their /g/_dl/ (or old /Games/_dl/) path
+ * still starts with the original CDN host, so that host is the last place to try
+ * before giving up. This also keeps working files off R2, which is cheaper.
  */
 function mirrorCdnFallback(request) {
   var u = new URL(request.url);
-  var prefix = '/Games/_dl/';
-  if (u.pathname.indexOf(prefix) !== 0) return null;
-  var rest = u.pathname.slice(prefix.length);
+  var m = /^\/(?:g|Games)\/_dl\/(.+)$/.exec(u.pathname);
+  if (!m) return null;
+  var rest = m[1];
   if (!/^[a-z0-9.-]+\.[a-z]{2,}\//i.test(rest)) return null;
   var headers = new Headers();
   var range = request.headers.get('range');
@@ -225,11 +243,12 @@ function localOrCdn(request) {
 
 /* Every game page now lives in this repository, so a page is answered by
  * GitHub Pages and the bucket is only the backup copy. The shared asset
- * mirror under /Games/_dl/ is far too big for the site, so those files still
- * come from the bucket first and fall back to the repository copy.
+ * mirror under /g/_dl/ (and old /Games/_dl/) is far too big for the site, so
+ * those files still come from the bucket first and fall back to the repository copy.
  */
 function isBucketAsset(pathname) {
-  return pathname === '/Games/_dl' || pathname.indexOf('/Games/_dl/') === 0;
+  return pathname === '/g/_dl' || pathname.indexOf('/g/_dl/') === 0 ||
+    pathname === '/Games/_dl' || pathname.indexOf('/Games/_dl/') === 0;
 }
 
 function localFirst(request) {
@@ -258,7 +277,7 @@ function rawMediaUrl(url) {
   try {
     var u = new URL(url);
     if (u.origin !== self.location.origin) return null;
-    var m = /^\/Games\/([a-z0-9-]+)\/(game\/.+)$/.exec(decodeURIComponent(u.pathname));
+    var m = /^\/(?:g|Games)\/([a-z0-9-]+)\/(game\/.+)$/.exec(decodeURIComponent(u.pathname));
     if (!m || !Object.prototype.hasOwnProperty.call(RAW_SLUGS, m[1])) return null;
     return RAW_BASE + m[1] + "/" + m[2].split("/").map(encodeURIComponent).join("/") + u.search;
   } catch (e) { return null; }
@@ -285,7 +304,7 @@ function gameResponse(request) {
 
 
 /* ---- Game close guard -----------------------------------------------------
- * Pages under /Games/ are game pages, so add the small guard script to their
+ * Pages under /g/ (and old /Games/) are game pages, so add the small guard script to their
  * HTML. It asks the browser to confirm before a game tab is closed. Games that
  * open in the site's about:blank game tab are handled on the home page itself;
  * this covers games opened directly. Any failure returns the page untouched.
@@ -346,10 +365,10 @@ function guardGamePage(request) {
   });
 }
 
-/* ---- Game sites outside /Games/ ------------------------------------------
+/* ---- Game sites outside /g/ ----------------------------------------------
  * Eaglercraft, Veck and Bitcoin Clicker are published as separate GitHub
  * Pages projects under this address, so their HTML never passes through the
- * /Games/ branch. Add only the close guard to those pages.
+ * /g/ branch. Add only the close guard to those pages.
  *
  * Two of those pages are tens of megabytes of inlined game data, so the page
  * is not copied into a string. The stream is passed through until the first
@@ -487,12 +506,27 @@ function guardExtraGamePage(request) {
 
 self.addEventListener('fetch', function (event) {
   var request = event.request;
+  if (request.method === 'GET' && request.mode === 'navigate' && isLegacyGameUrl(request.url)) {
+    var legacy = new URL(request.url);
+    event.respondWith(Response.redirect(legacy.origin + '/g/' + legacy.pathname.slice(7) + legacy.search, 301));
+    return;
+  }
   if (request.method === 'GET' && request.mode === 'navigate' && isGameUrl(request.url)) {
     event.respondWith(guardGameAccount(request));
     return;
   }
   if ((request.method === 'GET' || request.method === 'HEAD') && isGameUrl(request.url)) {
     event.respondWith(gameResponse(request));
+    return;
+  }
+  if ((request.method === 'GET' || request.method === 'HEAD') && isLegacyGameUrl(request.url)) {
+    var old = new URL(request.url);
+    var newPath = '/g/' + old.pathname.slice(7);
+    if (isBucketAsset(newPath) || isBucketAsset(old.pathname)) {
+      event.respondWith(bucketFetch(request, newPath));
+    } else {
+      event.respondWith(Response.redirect(old.origin + newPath + old.search, 301));
+    }
     return;
   }
   if (request.method === 'GET' && request.mode === 'navigate' && isExtraGameUrl(request.url)) {
