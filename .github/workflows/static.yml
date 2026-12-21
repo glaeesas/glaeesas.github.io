@@ -50,6 +50,10 @@ jobs:
       - name: Scramble page text for the deployed copy
         run: python3 scripts/scramble-page-text.py
 
+      # Stop the deploy if any public page is still readable as plain text.
+      - name: Check the scrambled pages
+        run: python3 scripts/scramble-page-text.py --verify
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
