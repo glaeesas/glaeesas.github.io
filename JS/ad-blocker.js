@@ -12,8 +12,8 @@
 (function () {
   try {
     var path = location.pathname || '';
-    var isGame = (path.indexOf('/g/') === 0 && path.indexOf('/g/_sync/') !== 0) ||
-      (path.indexOf('/Games/') === 0 && path.indexOf('/g/_sync/') !== 0) ||
+    var isSync = path.indexOf('/g/_sync/') === 0 || path.indexOf('/g/GameSaveData') === 0 || path.indexOf('/Games/GameSaveData') === 0;
+    var isGame = ((path.indexOf('/g/') === 0 || path.indexOf('/Games/') === 0) && !isSync) ||
       /^\/(?:eagler-forge|eaglercraft[a-z0-9-]*|veck\.io|Bitcoin-clicker)(?:\/|$)/i.test(path);
     if (!isGame) return;
     if (document.querySelector('script[src*="leave-confirmation.js"]')) return;
@@ -35,8 +35,9 @@
 (function () {
   try {
     var path = location.pathname || '';
-    var isNewPath = path.indexOf('/g/') === 0 && path.indexOf('/g/_sync/') !== 0;
-    var isOldPath = path.indexOf('/Games/') === 0 && path.indexOf('/g/_sync/') !== 0;
+    var isSync = path.indexOf('/g/_sync/') === 0 || path.indexOf('/g/GameSaveData') === 0 || path.indexOf('/Games/GameSaveData') === 0;
+    var isNewPath = path.indexOf('/g/') === 0 && !isSync;
+    var isOldPath = path.indexOf('/Games/') === 0 && !isSync;
     if (!isNewPath && !isOldPath) return;
     if (typeof caches === 'undefined') return;
     var key = location.origin + '/__nx_auth_marker__';
