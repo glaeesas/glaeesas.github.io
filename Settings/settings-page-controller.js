@@ -223,14 +223,14 @@
       if (!previewImg || !previewName) return;
       var value = select.value || 'none';
       var name = 'None (Default)';
-      var noteText = "A game tab shows the game's own name and picture.";
+      var noteText = "A tab shows the item's own name and picture.";
       var image = NX_SETTINGS_ICON;
 
       if (value.indexOf('game:') === 0) {
         var game = gamesById[value.slice(5)];
-        name = game ? game.title : read('savedCloakTitle', 'Selected game');
+        name = game ? game.title : read('savedCloakTitle', 'Selected item');
         image = game && game.image ? nxAbsolute(game.image) : (read('savedCloakImage', '') || NX_SETTINGS_ICON);
-        noteText = "The tab will show this game's name and picture.";
+        noteText = "The tab will show this item's name and picture.";
       } else if (value !== 'none') {
         var option = selectedOption();
         name = option ? option.textContent : value;
@@ -255,7 +255,7 @@
       if (!group) return;
       while (group.firstChild) group.removeChild(group.firstChild);
       if (!games || !games.length) {
-        if (note) note.textContent = 'The game list could not load. You can still pick a school site.';
+        if (note) note.textContent = 'The library list could not load. You can still pick a school site.';
         return;
       }
 
@@ -278,7 +278,7 @@
         frag.appendChild(option);
       }
       group.appendChild(frag);
-      if (note) note.textContent = clean.length + ' games. Pick one to use its name and picture for the tab.';
+      if (note) note.textContent = clean.length + ' items. Pick one to use its name and picture for the tab.';
 
       var saved = read('savedCloak', '');
       if (saved) { ensureSavedOption(saved); select.value = saved; }

@@ -15,6 +15,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
+# Game pages keep their own HTML so game scripts and relative assets keep working.
+# Bundled third-party tools are left alone for the same reason. Every other
+# public HTML page is part of the scrambled set, and a page that cannot be
+# packed stops the deploy instead of going out readable.
 SKIP_PREFIXES = (
     ".git/",
     ".github/",
@@ -205,23 +209,62 @@ def scramble_file(path):
     return True
 
 
-def main():
-    changed = 0
-    skipped = 0
+def page_targets():
     for path in sorted(ROOT.rglob("*.html")):
         rel = path.relative_to(ROOT).as_posix()
         if rel.startswith(SKIP_PREFIXES):
             continue
+        yield path, rel
+
+
+def verify_pages():
+    count = 0
+    missing = []
+    for path, rel in page_targets():
+        text = path.read_text(encoding="utf-8", errors="ignore")
+        if 'data-page-scramble="1"' in text:
+            count += 1
+        else:
+            missing.append(rel)
+    return count, missing
+
+
+def main():
+    if "--verify" in sys.argv[1:]:
+        count, missing = verify_pages()
+        if missing:
+            print("unscrambled public pages: " + ", ".join(missing), file=sys.stderr)
+            return 1
+        print(f"verified scrambled pages: {count}")
+        return 0
+
+    changed = 0
+    already = 0
+    failed = []
+    for path, rel in page_targets():
         try:
+            text = path.read_text(encoding="utf-8")
+            if 'data-page-scramble="1"' in text:
+                already += 1
+                continue
             if scramble_file(path):
                 changed += 1
             else:
-                skipped += 1
-        except Exception as exc:  # keep the deploy safe: do not touch a page that cannot be packed
-            print(f"skip {rel}: {exc}", file=sys.stderr)
-            skipped += 1
-    print(f"scrambled pages: {changed}, untouched: {skipped}")
+                failed.append(rel)
+        except Exception as exc:
+            print(f"error {rel}: {exc}", file=sys.stderr)
+            failed.append(rel)
+
+    count, missing = verify_pages()
+    if failed or missing:
+        if failed:
+            print("pages that could not be scrambled: " + ", ".join(failed), file=sys.stderr)
+        if missing:
+            print("pages left without a scramble marker: " + ", ".join(missing), file=sys.stderr)
+        return 1
+    print(f"scrambled pages: {changed}, already scrambled: {already}, verified: {count}")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

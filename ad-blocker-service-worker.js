@@ -508,7 +508,11 @@ self.addEventListener('fetch', function (event) {
   var request = event.request;
   if (request.method === 'GET' && request.mode === 'navigate' && isLegacyGameUrl(request.url)) {
     var legacy = new URL(request.url);
-    event.respondWith(Response.redirect(legacy.origin + '/g/' + legacy.pathname.slice(7) + legacy.search, 301));
+    var isLegacyRoot = legacy.pathname === '/Games' || legacy.pathname === '/Games/';
+    var legacyTarget = isLegacyRoot
+      ? legacy.origin + '/' + legacy.search
+      : legacy.origin + '/g/' + legacy.pathname.slice(7) + legacy.search;
+    event.respondWith(Response.redirect(legacyTarget, 301));
     return;
   }
   if (request.method === 'GET' && request.mode === 'navigate' && isGameUrl(request.url)) {
@@ -521,7 +525,8 @@ self.addEventListener('fetch', function (event) {
   }
   if ((request.method === 'GET' || request.method === 'HEAD') && isLegacyGameUrl(request.url)) {
     var old = new URL(request.url);
-    var newPath = '/g/' + old.pathname.slice(7);
+    var oldRoot = old.pathname === '/Games' || old.pathname === '/Games/';
+    var newPath = oldRoot ? '/' : '/g/' + old.pathname.slice(7);
     if (isBucketAsset(newPath) || isBucketAsset(old.pathname)) {
       event.respondWith(bucketFetch(request, newPath));
     } else {

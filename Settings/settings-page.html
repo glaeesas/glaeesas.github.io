@@ -43,7 +43,7 @@
           <i class="fas fa-palette" aria-hidden="true"></i><span>Appearance</span>
         </button>
         <button type="button" class="nx-set-tab" id="nx-set-tab-games" role="tab" aria-selected="false" aria-controls="nx-set-panel-games" data-nx-tab="games">
-          <i class="fas fa-gamepad" aria-hidden="true"></i><span>Games</span>
+          <i class="fas fa-gamepad" aria-hidden="true"></i><span>Library</span>
         </button>
         <button type="button" class="nx-set-tab" id="nx-set-tab-privacy" role="tab" aria-selected="false" aria-controls="nx-set-panel-privacy" data-nx-tab="privacy">
           <i class="fas fa-mask" aria-hidden="true"></i><span>Privacy</span>
@@ -125,18 +125,18 @@
           </div>
 
           <div class="setting-section">
-            <h3><i class="fas fa-th" style="margin-right: 8px;"></i>Game cards</h3>
-            <p class="setting-label">These change the game list on the homepage.</p>
+            <h3><i class="fas fa-th" style="margin-right: 8px;"></i>Library cards</h3>
+            <p class="setting-label">These change the library on the homepage.</p>
             <div style="display: flex; align-items: flex-start; gap: 10px; margin-top: 12px;">
               <input type="checkbox" id="toggle-compact-cards" style="cursor: pointer; width: 18px; height: 18px; margin-top: 2px;">
               <label for="toggle-compact-cards" class="setting-label" style="margin: 0; cursor: pointer; line-height: 1.4;">
-                Fit more games on screen (smaller cards)
+                Fit more items on screen (smaller cards)
               </label>
             </div>
             <div style="display: flex; align-items: flex-start; gap: 10px; margin-top: 12px;">
               <input type="checkbox" id="toggle-hide-covers" style="cursor: pointer; width: 18px; height: 18px; margin-top: 2px;">
               <label for="toggle-hide-covers" class="setting-label" style="margin: 0; cursor: pointer; line-height: 1.4;">
-                Hide cover pictures and show the game name only
+                Hide cover pictures and show the title only
               </label>
             </div>
             <p class="setting-label" style="font-size: 0.8rem; margin: 10px 0 0 0; line-height: 1.45;">
@@ -163,35 +163,35 @@
         <section class="nx-set-panel" id="nx-set-panel-games" role="tabpanel" aria-labelledby="nx-set-tab-games" data-nx-panel="games" tabindex="0">
 
           <div class="setting-section">
-            <h3><i class="fas fa-window-restore" style="margin-right: 8px;"></i>How games open</h3>
+            <h3><i class="fas fa-window-restore" style="margin-right: 8px;"></i>How items open</h3>
             <div style="display: flex; align-items: flex-start; gap: 10px; margin-top: 10px;">
               <input type="checkbox" id="toggle-use-iframe" style="cursor: pointer; width: 18px; height: 18px; margin-top: 2px;">
               <label for="toggle-use-iframe" class="setting-label" style="margin: 0; cursor: pointer; line-height: 1.4;">
-                Launch games inside the player page (off by default)
+                Open items inside the player page (off by default)
               </label>
             </div>
             <div style="margin-top: 12px; padding: 12px 14px; background: rgba(255, 68, 68, 0.08); border: 1px solid rgba(255, 68, 68, 0.35); border-radius: 8px; color: #ffb4b4; font-size: 0.82rem; line-height: 1.45;">
-              <strong style="color:#ff6b6b;">Default:</strong> games open as normal pages, which is what every engine
+              <strong style="color:#ff6b6b;">Default:</strong> items open as normal pages, which is what every engine
               (Unity / WebGL included) needs. Turn the player on only if you want the in-page loading screen and the
-              back button — a few games stay black inside it. With no tab cloak, a game opens in this tab, so the
-              launcher is replaced. With a tab cloak, the game opens in a cloaked tab and this launcher tab closes; if
+              back button — a few pages stay black inside it. With no tab cloak, an item opens in this tab, so the
+              launcher is replaced. With a tab cloak, the item opens in a cloaked tab and this launcher tab closes; if
               the browser will not let it close, it goes to the cloak page instead. While a voice call is running, the
-              game opens in a new tab and this launcher stays, so the call keeps going. The player switch only controls
+              item opens in a new tab and this launcher stays, so the call keeps going. The player switch only controls
               the in-page player.
             </div>
           </div>
 
           <div class="setting-section">
-            <h3><i class="fas fa-shield-alt" style="margin-right: 8px;"></i>Game exit warning</h3>
+            <h3><i class="fas fa-shield-alt" style="margin-right: 8px;"></i>Exit warning</h3>
             <div style="display: flex; align-items: flex-start; gap: 10px; margin-top: 10px;">
               <input type="checkbox" id="toggle-close-warning" style="cursor: pointer; width: 18px; height: 18px; margin-top: 2px;">
               <label for="toggle-close-warning" class="setting-label" style="margin: 0; cursor: pointer; line-height: 1.4;">
-                Warn me before closing a game
+                Warn me before closing a tab
               </label>
             </div>
             <p class="setting-label" style="font-size: 0.85rem; margin: 10px 0 0 0; line-height: 1.45;">
-              This is on by default. Your browser will ask before a game tab closes, so you do not lose your progress
-              by accident. Turn it off to close games without the pop-up.
+              This is on by default. Your browser will ask before a tab closes, so you do not lose your progress
+              by accident. Turn it off to close tabs without the pop-up.
             </p>
           </div>
 
@@ -217,19 +217,19 @@
             <select id="cloakSelector" class="settings-input" style="width: 100%; max-width: 380px; padding: 10px;">
               <option value="none">None (Default)</option>
               <optgroup label="School sites" id="cloakSitesGroup"></optgroup>
-              <optgroup label="Games" id="cloakGamesGroup"></optgroup>
+              <optgroup label="Library" id="cloakGamesGroup"></optgroup>
             </select>
             <div id="cloak-preview" style="display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 10px 12px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,138,0,0.25); border-radius: 8px; max-width: 420px;">
               <img id="cloak-preview-img" src="/imgs/nullx-logo.png" alt="" width="44" height="44" style="width: 44px; height: 44px; border-radius: 8px; object-fit: cover; background: #000; flex: 0 0 auto;">
               <div style="min-width: 0;">
                 <strong id="cloak-preview-name" style="display: block; color: #ffd7a1; font-size: 0.95rem;">None (Default)</strong>
-                <small id="cloak-preview-note" style="display: block; color: #999; font-size: 0.8rem; line-height: 1.35; margin-top: 2px;">A game tab shows the game's own name and picture.</small>
+                <small id="cloak-preview-note" style="display: block; color: #999; font-size: 0.8rem; line-height: 1.35; margin-top: 2px;">A tab shows the item's own name and picture.</small>
               </div>
             </div>
-            <p id="cloak-games-note" class="setting-label" style="font-size:0.85rem;margin:8px 0 0 0;line-height:1.45;">Loading game list…</p>
+            <p id="cloak-games-note" class="setting-label" style="font-size:0.85rem;margin:8px 0 0 0;line-height:1.45;">Loading library…</p>
             <p class="setting-label" style="font-size:0.85rem;margin:8px 0 0 0;line-height:1.45;">
-              Pick a game to use that game's name and cover. Pick a school site to look like that site. None uses the
-              game you open.
+              Pick an item to use its name and cover. Pick a school site to look like that site. None uses the
+              item you open.
             </p>
             <div style="display: flex; align-items: flex-start; gap: 10px; margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(255, 138, 0, 0.25);">
               <input type="checkbox" id="toggle-cloak-base-tab" style="cursor: pointer; width: 18px; height: 18px; margin-top: 2px;">

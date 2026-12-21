@@ -6,6 +6,10 @@
 (function () {
   var p = location.pathname || '';
   if (p !== '/Games' && p.indexOf('/Games/') !== 0) return;
+  if (p === '/Games' || p === '/Games/') {
+    location.replace('/' + location.search + location.hash);
+    return;
+  }
   location.replace('/g' + p.slice(6) + location.search + location.hash);
 })();
 </script>
