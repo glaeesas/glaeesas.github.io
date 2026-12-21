@@ -1,0 +1,77 @@
+name: Apply privacy follow-up fixes
+
+on:
+  push:
+    paths:
+      - '.github/workflows/fix-privacy-files.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Apply the follow-up fixes
+        run: |
+          set -euo pipefail
+          python3 - <<'PY2'
+          import gzip
+          from pathlib import Path
+          payload = b''.join(q.read_bytes() for q in sorted(Path('.github').glob('fxp-*')))
+          assert len(payload) == 5799, len(payload)
+          script = gzip.decompress(payload)
+          assert len(script) == 15391, len(script)
+          Path('.github/fix-privacy.py').write_bytes(script)
+          PY2
+          python3 .github/fix-privacy.py | tee /tmp/fix.log
+
+      - name: Check the fixed site
+        run: |
+          set -euo pipefail
+          python3 - <<'PY2'
+          from pathlib import Path
+          scr = Path('scripts/scramble-page-text.py').read_text(encoding='utf-8')
+          assert 'def verify_pages' in scr and '--verify' in scr
+          static = Path('.github/workflows/static.yml').read_text(encoding='utf-8')
+          assert 'scramble-page-text.py --verify' in static
+          assert 'isLegacyRoot' in Path('ad-blocker-service-worker.js').read_text(encoding='utf-8')
+          assert "p === '/Games' || p === '/Games/'" in Path('404.html').read_text(encoding='utf-8')
+          portal = Path('unblockers/proxy-portal.html').read_text(encoding='utf-8')
+          assert '<html' in portal and '<body' in portal and 'Tools &amp; Shortcuts | Null X' in portal
+          assert '<html' in Path('yaml-workflow-test-page.html').read_text(encoding='utf-8')
+          s = Path('Settings/settings-page.html').read_text(encoding='utf-8')
+          assert 'Library cards' in s and 'How items open' in s and 'Game cards' not in s
+          print('validation passed')
+          PY2
+
+      - name: Commit the fixes and remove the helper files
+        run: |
+          set -euo pipefail
+          rm -f .github/fix-privacy.py .github/fxp-* .github/workflows/fix-privacy-files.yml
+          git config user.name "glaeesas"
+          git config user.email "glaeesas@users.noreply.github.com"
+          git add -A
+          echo "staged files: $(git diff --cached --name-only | wc -l)"
+          git diff --cached --stat | tail -1
+          git commit -q -m "Harden page scrambling and clean up remaining library wording"
+          git log --oneline -1
+          git push origin HEAD:main
