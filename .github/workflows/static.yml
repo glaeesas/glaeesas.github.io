@@ -44,6 +44,12 @@ jobs:
           printf '{"version": %s}\n' "$(date +%s%3N)" > version.json
           cat version.json
 
+      # The readable page files stay in the repository. This step packs the page
+      # text into a scrambled blob for the copy that is uploaded to Pages; a small
+      # script in each page rebuilds the normal text in the browser.
+      - name: Scramble page text for the deployed copy
+        run: python3 scripts/scramble-page-text.py
+
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
