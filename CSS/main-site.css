@@ -643,7 +643,7 @@ nav {
   flex-wrap: wrap;
 }
 
-/* Unblockers Portal Cards Grid */
+/* Extras Portal Cards Grid */
 .unblocker-card {
   background: var(--bg-sidebar) !important;
   border: 1px solid var(--border-color) !important;

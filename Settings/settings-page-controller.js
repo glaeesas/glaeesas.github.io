@@ -104,7 +104,7 @@
     });
   }
 
-  /* Settings -> Game Exit Warning. leave-game-confirmation.js reads this key before
+  /* Settings -> Game Exit Warning. leave-confirmation.js reads this key before
      it shows the browser's "Leave site?" pop-up on a game tab. */
   function initCloseWarning() {
     var checkbox = byId('toggle-close-warning');

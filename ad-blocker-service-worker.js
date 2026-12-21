@@ -44,7 +44,7 @@ self.addEventListener('activate', function (event) { event.waitUntil(self.client
 /* ---- Games hosted in the R2 bucket ---------------------------------------
  * The bucket keeps the old Games/<folder>/... keys. Public /g/<folder>/ paths map
  * to those keys, so a game's relative asset links keep working without any R2 changes.
- * /g/GameSaveData/ is site code used by the dashboard and settings pages, not a
+ * /g/_sync/ is site code used by the dashboard and settings pages, not a
  * game, so it stays on GitHub Pages.
  *
  * Game HTML is cached for 5 minutes and everything else for an hour. A longer
@@ -59,7 +59,7 @@ function isGameUrl(url) {
     var u = new URL(url);
     if (u.origin !== self.location.origin) return false;
     if (u.pathname.indexOf('/g/') !== 0) return false;
-    if (u.pathname.indexOf('/g/GameSaveData/') === 0) return false;
+    if (u.pathname.indexOf('/g/_sync/') === 0) return false;
     return true;
   } catch (e) {
     return false;
@@ -268,7 +268,7 @@ function localFirst(request) {
 /* Large Class of '09 media comes from raw GitHub; small runtime files stay in R2.
  * raw GitHub hides Content-Range on cross-origin reads, which breaks video, so
  * never send Range and return one full 200 response with the right file type. */
-var RAW_SLUGS = {"class-of-09": 1, "the-re-up": 1, "the-flip-side": 1};
+var RAW_SLUGS = {"2ab301d4cbc3": "class-of-09", "298489d4d896": "the-re-up", "ad9541873677": "the-flip-side"};
 var RAW_BASE = "https://raw.githubusercontent.com/GLAXYIAS/class-of-09s/main/";
 var RAW_TYPES = {webm: "video/webm", mp4: "video/mp4", ogv: "video/ogg", mkv: "video/x-matroska",
   mp3: "audio/mpeg", ogg: "audio/ogg", oga: "audio/ogg", opus: "audio/ogg", wav: "audio/wav", m4a: "audio/mp4",
@@ -279,7 +279,7 @@ function rawMediaUrl(url) {
     if (u.origin !== self.location.origin) return null;
     var m = /^\/(?:g|Games)\/([a-z0-9-]+)\/(game\/.+)$/.exec(decodeURIComponent(u.pathname));
     if (!m || !Object.prototype.hasOwnProperty.call(RAW_SLUGS, m[1])) return null;
-    return RAW_BASE + m[1] + "/" + m[2].split("/").map(encodeURIComponent).join("/") + u.search;
+    return RAW_BASE + RAW_SLUGS[m[1]] + "/" + m[2].split("/").map(encodeURIComponent).join("/") + u.search;
   } catch (e) { return null; }
 }
 function rawMediaFetch(request, raw) {
@@ -313,12 +313,12 @@ function gameResponse(request) {
  * <base href> pointing at a CDN, which would send a root-path script to the
  * CDN and leave the game without the warning.
  */
-var CLOSE_GUARD_TAG = '<script src="' + self.location.origin + '/JS/leave-game-confirmation.js?v=20261208all2"></script>';
+var CLOSE_GUARD_TAG = '<script src="' + self.location.origin + '/JS/leave-confirmation.js?v=20261208all2"></script>';
 var TOS_GATE_TAG = '<script src="' + self.location.origin + '/JS/terms-of-service-gate.js?v=20261202gate1" defer></script>';
 
 function injectCloseGuard(html) {
   var add = '';
-  if (html.indexOf('leave-game-confirmation.js') === -1) add += CLOSE_GUARD_TAG;
+  if (html.indexOf('leave-confirmation.js') === -1) add += CLOSE_GUARD_TAG;
   if (html.indexOf('terms-of-service-gate.js') === -1) add += TOS_GATE_TAG;
   if (!add) return html;
   var at = html.search(/<\/head\s*>/i);
@@ -504,15 +504,55 @@ function guardExtraGamePage(request) {
   });
 }
 
+function legacyGameCode(slug) {
+  if (!slug) return Promise.resolve('');
+  if (slug === 'GameSaveData') return Promise.resolve('_sync');
+  if (slug.charAt(0) === '_') return Promise.resolve(slug);
+  try {
+    var data = new TextEncoder().encode('nx-g-' + slug);
+    return crypto.subtle.digest('SHA-1', data).then(function (buf) {
+      var b = new Uint8Array(buf), h = '';
+      for (var i = 0; i < 6; i++) h += (b[i] < 16 ? '0' : '') + b[i].toString(16);
+      return h;
+    });
+  } catch (e) { return Promise.resolve(''); }
+}
+function legacyGameRedirect(request) {
+  var old = new URL(request.url);
+  var rest = old.pathname.slice(7);
+  var cut = rest.indexOf('/');
+  var slug = cut === -1 ? rest : rest.slice(0, cut);
+  var tail = cut === -1 ? '' : rest.slice(cut);
+  return legacyGameCode(slug).then(function (code) {
+    var target = code ? old.origin + '/g/' + code + (tail || '/') + old.search : old.origin + '/' + old.search;
+    return Response.redirect(target, 301);
+  });
+}
+function legacySyncRedirect(request) {
+  var u = new URL(request.url);
+  var m = /^\/(?:g|Games)\/GameSaveData(?:\/(.*))?$/.exec(u.pathname);
+  if (!m) return null;
+  var rest = m[1] || '';
+  if (rest === 'auto-save.js') rest = 'sync.js';
+  else if (rest === 'cloud-save-hotfix.js') rest = 'cloud-sync.js';
+  return u.origin + '/g/_sync/' + rest + u.search;
+}
 self.addEventListener('fetch', function (event) {
   var request = event.request;
+  if (request.method === 'GET' || request.method === 'HEAD') {
+    var legacySync = legacySyncRedirect(request);
+    if (legacySync) {
+      event.respondWith(Response.redirect(legacySync, 301));
+      return;
+    }
+  }
   if (request.method === 'GET' && request.mode === 'navigate' && isLegacyGameUrl(request.url)) {
     var legacy = new URL(request.url);
-    var isLegacyRoot = legacy.pathname === '/Games' || legacy.pathname === '/Games/';
-    var legacyTarget = isLegacyRoot
-      ? legacy.origin + '/' + legacy.search
-      : legacy.origin + '/g/' + legacy.pathname.slice(7) + legacy.search;
-    event.respondWith(Response.redirect(legacyTarget, 301));
+    if (legacy.pathname === '/Games' || legacy.pathname === '/Games/') {
+      event.respondWith(Response.redirect(legacy.origin + '/' + legacy.search, 301));
+      return;
+    }
+    event.respondWith(legacyGameRedirect(request));
     return;
   }
   if (request.method === 'GET' && request.mode === 'navigate' && isGameUrl(request.url)) {
@@ -525,13 +565,11 @@ self.addEventListener('fetch', function (event) {
   }
   if ((request.method === 'GET' || request.method === 'HEAD') && isLegacyGameUrl(request.url)) {
     var old = new URL(request.url);
-    var oldRoot = old.pathname === '/Games' || old.pathname === '/Games/';
-    var newPath = oldRoot ? '/' : '/g/' + old.pathname.slice(7);
-    if (isBucketAsset(newPath) || isBucketAsset(old.pathname)) {
-      event.respondWith(bucketFetch(request, newPath));
-    } else {
-      event.respondWith(Response.redirect(old.origin + newPath + old.search, 301));
+    if (isBucketAsset(old.pathname)) {
+      event.respondWith(bucketFetch(request, '/g' + old.pathname.slice(6)));
+      return;
     }
+    event.respondWith(legacyGameRedirect(request));
     return;
   }
   if (request.method === 'GET' && request.mode === 'navigate' && isExtraGameUrl(request.url)) {

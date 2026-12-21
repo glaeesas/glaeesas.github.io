@@ -279,7 +279,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    // Game exit warning: leave-game-confirmation.js reads this key on game pages.
+    // Game exit warning: leave-confirmation.js reads this key on game pages.
     const closeWarningToggle = document.getElementById("closeWarningToggle");
     if (closeWarningToggle) {
         closeWarningToggle.checked = localStorage.getItem(CLOSE_WARNING_KEY) !== "false";

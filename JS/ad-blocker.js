@@ -12,13 +12,13 @@
 (function () {
   try {
     var path = location.pathname || '';
-    var isGame = (path.indexOf('/g/') === 0 && path.indexOf('/g/GameSaveData/') !== 0) ||
-      (path.indexOf('/Games/') === 0 && path.indexOf('/Games/GameSaveData/') !== 0) ||
+    var isGame = (path.indexOf('/g/') === 0 && path.indexOf('/g/_sync/') !== 0) ||
+      (path.indexOf('/Games/') === 0 && path.indexOf('/g/_sync/') !== 0) ||
       /^\/(?:eagler-forge|eaglercraft[a-z0-9-]*|veck\.io|Bitcoin-clicker)(?:\/|$)/i.test(path);
     if (!isGame) return;
-    if (document.querySelector('script[src*="leave-game-confirmation.js"]')) return;
+    if (document.querySelector('script[src*="leave-confirmation.js"]')) return;
     var script = document.createElement('script');
-    script.src = (location.origin || '') + '/JS/leave-game-confirmation.js?v=20261208all2';
+    script.src = (location.origin || '') + '/JS/leave-confirmation.js?v=20261208all2';
     script.async = false;
     var here = document.currentScript;
     if (here && here.parentNode) here.parentNode.insertBefore(script, here.nextSibling);
@@ -35,8 +35,8 @@
 (function () {
   try {
     var path = location.pathname || '';
-    var isNewPath = path.indexOf('/g/') === 0 && path.indexOf('/g/GameSaveData/') !== 0;
-    var isOldPath = path.indexOf('/Games/') === 0 && path.indexOf('/Games/GameSaveData/') !== 0;
+    var isNewPath = path.indexOf('/g/') === 0 && path.indexOf('/g/_sync/') !== 0;
+    var isOldPath = path.indexOf('/Games/') === 0 && path.indexOf('/g/_sync/') !== 0;
     if (!isNewPath && !isOldPath) return;
     if (typeof caches === 'undefined') return;
     var key = location.origin + '/__nx_auth_marker__';
@@ -73,9 +73,9 @@
   // Load the old-Flash repair on game pages so the very first visit works too
   // (the service worker is not in control yet on that first visit).
   try {
-    if (/^\/(?:g|Games)\//i.test(location.pathname) && !document.querySelector('script[src*="flash-game-fix"]')) {
+    if (/^\/(?:g|Games)\//i.test(location.pathname) && !document.querySelector('script[src*="flash-fix"]')) {
       var flashFix = document.createElement('script');
-      flashFix.src = '/JS/flash-game-fix.js?v=20261204flash5';
+      flashFix.src = '/JS/flash-fix.js?v=20261204flash5';
       flashFix.defer = true;
       document.head.appendChild(flashFix);
     }

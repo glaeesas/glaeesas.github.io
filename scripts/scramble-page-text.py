@@ -24,10 +24,9 @@ SKIP_PREFIXES = (
     ".github/",
     "node_modules/",
     "g/",
-    "Games/",
-    "unblockers/GUST/",
-    "unblockers/Helios/",
-    "unblockers/NautilusOS/",
+    "extras/GUST/",
+    "extras/Helios/",
+    "extras/NautilusOS/",
 )
 
 RAW_TEXT_TAGS = {"script", "style", "textarea", "title", "xmp"}

@@ -104,7 +104,7 @@
       ? current.src.replace(/icon-library\.js.*$/, "")
       : "JS/";
     var script = document.createElement("script");
-    script.src = base + "game-blank-tab-launcher.js?v=20261215close2";
+    script.src = base + "blank-tab-launcher.js?v=20261215close2";
     script.async = false;
     (document.head || document.documentElement).appendChild(script);
 

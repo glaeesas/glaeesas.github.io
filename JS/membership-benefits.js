@@ -138,7 +138,7 @@
   function loadEarly() {
     if (early.loaded || early.failed) return Promise.resolve(early.list || []);
     if (early.promise) return early.promise;
-    early.promise = fetch('/premium/early-access-games.json', { cache: 'no-store' }).then(function (res) {
+    early.promise = fetch('/premium/early-access.json', { cache: 'no-store' }).then(function (res) {
       return res.ok ? res.json() : null;
     }).then(function (data) {
       if (!data || !Array.isArray(data.games)) {

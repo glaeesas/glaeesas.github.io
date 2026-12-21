@@ -2,15 +2,37 @@
 <html lang="en">
 <head><script src="/JS/ad-blocker.js?v=20261208all2"></script>
 <script>
-/* Old /Games/ links go to the new /g/ path. */
+/* Old links and old game paths go to the new pages. */
 (function () {
   var p = location.pathname || '';
-  if (p !== '/Games' && p.indexOf('/Games/') !== 0) return;
-  if (p === '/Games' || p === '/Games/') {
-    location.replace('/' + location.search + location.hash);
+  var q = location.search + location.hash;
+  var aliases = {
+    '/favorites/favorite-games.html': '/favorites/starred.html',
+    '/unblockers/proxy-portal.html': '/extras/shortcuts.html',
+    '/unblockers/unblockers.html': '/extras/index.html'
+  };
+  if (aliases[p]) { location.replace(aliases[p] + q); return; }
+  var sync = /^\/(?:g|Games)\/GameSaveData(?:\/(.*))?$/.exec(p);
+  if (sync) {
+    var rest = sync[1] || '';
+    if (rest === 'auto-save.js') rest = 'sync.js';
+    else if (rest === 'cloud-save-hotfix.js') rest = 'cloud-sync.js';
+    location.replace('/g/_sync/' + rest + q);
     return;
   }
-  location.replace('/g' + p.slice(6) + location.search + location.hash);
+  if (p === '/Games' || p === '/Games/') { location.replace('/' + q); return; }
+  if (p.indexOf('/Games/') === 0) {
+    var tailParts = p.slice(7).split('/');
+    var slug = tailParts.shift() || '';
+    var tail = tailParts.length ? '/' + tailParts.join('/') : '/';
+    if (!slug || slug.charAt(0) === '_') { location.replace('/g/' + slug + tail + q); return; }
+    if (!(window.crypto && crypto.subtle && TextEncoder)) { location.replace('/' + q); return; }
+    crypto.subtle.digest('SHA-1', new TextEncoder().encode('nx-g-' + slug)).then(function (buf) {
+      var b = new Uint8Array(buf), h = '';
+      for (var i = 0; i < 6; i++) h += (b[i] < 16 ? '0' : '') + b[i].toString(16);
+      location.replace('/g/' + h + tail + q);
+    }).catch(function () { location.replace('/' + q); });
+  }
 })();
 </script>
   <meta charset="UTF-8">
