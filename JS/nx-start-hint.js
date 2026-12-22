@@ -1,13 +1,14 @@
-/* Old file name kept so existing game pages and saved links still work.
-   The code lives in /JS/start-hint.js. */
+/* Loader shim. The start hint moved to glaeesas.github.io/UBG/JS/nx-start-hint.js.
+ * Old game pages that still ask for it at the old root address get the real
+ * script from the new site through this small file. */
 (function () {
-  var src = '/JS/start-hint.js?v=20261220names1';
-  if (document.readyState === 'loading') {
-    document.write('<script src="' + src + '"><\/script>');
-    return;
-  }
-  var s = document.createElement('script');
-  s.src = src;
-  s.async = false;
-  (document.head || document.documentElement).appendChild(s);
+  'use strict';
+  if (window.__nxStartHint || window.__nxStartHintShim) return;
+  window.__nxStartHintShim = true;
+  try {
+    var s = document.createElement('script');
+    s.src = 'https://glaeesas.github.io/UBG/JS/nx-start-hint.js';
+    s.async = false;
+    (document.head || document.documentElement).appendChild(s);
+  } catch (e) {}
 })();

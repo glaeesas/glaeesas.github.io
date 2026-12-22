@@ -1,3 +1,11 @@
-/* Old worker address kept so pages and browsers that still use it keep working.
-   The worker code lives in /ad-blocker-service-worker.js. */
-importScripts('/ad-blocker-service-worker.js');
+/* Old root service worker retirer.
+ *
+ * Returning players may still have the old root service worker registered at
+ * /ad-sw.js with scope "/". When their browser checks for an update it gets
+ * this file, which removes itself, so the old worker cannot keep controlling
+ * the old pages. The new site's worker lives at
+ * https://glaeesas.github.io/UBG/ad-blocker-service-worker.js with scope "/UBG/". */
+self.addEventListener('install', function () { self.skipWaiting(); });
+self.addEventListener('activate', function (event) {
+  event.waitUntil(self.registration.unregister());
+});
