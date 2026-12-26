@@ -1,5 +1,12 @@
-# Deploy the pointer pages to GitHub Pages
-name: Deploy static content to Pages
+# Serve the single-file offline home page (only index.html) at
+# https://glaeesas.github.io/.
+#
+# The file is built by the GLAXYIAS/glaxyias.github.io deploy workflow from its
+# strict production build and published at
+# https://glaxyias.github.io/offline.html (home page only, zero network
+# requests). This workflow downloads that one file and deploys it as the only
+# file on this site. Push to main or run this workflow by hand to deploy.
+name: Deploy the offline single-file site to Pages
 
 on:
   push:
@@ -20,23 +27,36 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - name: Download the offline home page from glaxyias.github.io
+        run: |
+          set -euo pipefail
+          mkdir -p _site
+          curl --fail --silent --show-error --location \
+            --retry 5 --retry-delay 5 --retry-all-errors \
+            --output _site/index.html "https://glaxyias.github.io/offline.html?build=${GITHUB_RUN_ID}"
+          test -s _site/index.html
+          grep -q 'nx-offline-copy' _site/index.html
+          ls -l _site
+
       - name: Setup Pages
-        uses: actions/configure-pages@v5
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
+
+      - name: Upload artifact (only _site/index.html)
+        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
-          path: '.'
+          path: '_site'
+
       - name: Wait for the uploaded artifact to settle
         run: sleep 20
+
       - name: Deploy to GitHub Pages
         id: deployment
         continue-on-error: true
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+
       - name: Deploy to GitHub Pages (retry)
         if: steps.deployment.outcome == 'failure'
         id: deployment_retry
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
