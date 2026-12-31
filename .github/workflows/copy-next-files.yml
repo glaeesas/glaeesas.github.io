@@ -1,0 +1,49 @@
+name: Copy next main-site files (temporary)
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - ".github/workflows/copy-next-files.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  copy:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Copy index.html and h/main.html from the main site
+        run: |
+          set -euo pipefail
+          mkdir -p h
+          curl -fsSL --retry 5 --retry-delay 5 --retry-all-errors \
+            "https://glaxyias.github.io/index.html?build=${GITHUB_RUN_ID}" -o index.html
+          curl -fsSL --retry 5 --retry-delay 5 --retry-all-errors \
+            "https://glaxyias.github.io/h/main.html?build=${GITHUB_RUN_ID}" -o h/main.html
+          python3 - <<'PY'
+          from pathlib import Path
+
+          old = 'var ok=["glaxyias.github.io"]'
+          new = 'var ok=["glaxyias.github.io","glaeesas.github.io"]'
+          limits = {"index.html": (1000, 10000), "h/main.html": (100000, 200000)}
+          for name, (low, high) in limits.items():
+              p = Path(name)
+              text = p.read_text(encoding="utf-8")
+              assert low <= len(text) <= high, (name, "size", len(text))
+              assert 'data-nx-domain-gate="1"' in text, (name, "gate marker missing")
+              assert text.count(old) == 1, (name, "gate count", text.count(old))
+              p.write_text(text.replace(old, new), encoding="utf-8")
+              print(name, "updated", len(text) + 1)
+          PY
+          grep -qF 'var ok=["glaxyias.github.io","glaeesas.github.io"]' index.html
+          grep -qF 'var ok=["glaxyias.github.io","glaeesas.github.io"]' h/main.html
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html h/main.html
+          git commit -m "Add h/main.html and make index.html point to it"
+          git push origin HEAD:main
