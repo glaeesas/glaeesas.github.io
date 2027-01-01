@@ -1,0 +1,30 @@
+name: Copy next file
+on:
+  push:
+    branches:
+      - main
+permissions:
+  contents: write
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: main
+      - name: Copy the file from the main site
+        run: |
+          set -euo pipefail
+          mkdir -p study-tools
+          curl -fsSL --retry 3 "https://glaxyias.github.io/study-tools/site-helper.js?build=${GITHUB_RUN_ID}" -o study-tools/site-helper.js
+          python3 -c "import hashlib; d=open('study-tools/site-helper.js','rb').read(); assert len(d)==51784, len(d); h=hashlib.sha256(d).hexdigest(); assert h=='8e1eb615dfc639e895664d344127146c3c58bfbb99e62b4e6dab74191282e478', h; print('ok', len(d), h)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add study-tools/site-helper.js
+          if git diff --cached --quiet; then
+            echo "File already matches"
+          else
+            git commit -m "Add study-tools/site-helper.js from the main site"
+            git push origin HEAD:main
+          fi
