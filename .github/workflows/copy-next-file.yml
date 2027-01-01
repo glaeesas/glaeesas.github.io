@@ -1,0 +1,30 @@
+name: Copy next file
+on:
+  push:
+    branches:
+      - main
+permissions:
+  contents: write
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: main
+      - name: Copy the file from the main site
+        run: |
+          set -euo pipefail
+          mkdir -p typefaces
+          curl -fsSL --retry 3 "https://glaxyias.github.io/typefaces/study-text.woff2?build=${GITHUB_RUN_ID}" -o typefaces/study-text.woff2
+          python3 -c "import hashlib; d=open('typefaces/study-text.woff2','rb').read(); assert len(d)==22328, len(d); h=hashlib.sha256(d).hexdigest(); assert h=='5f4d2b2eb5a5a53b1b80cead324f8c4a90b56fc32faed88ba8f25a8bea06fc4b', h; print('ok', len(d), h)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add typefaces/study-text.woff2
+          if git diff --cached --quiet; then
+            echo "File already matches"
+          else
+            git commit -m "Add typefaces/study-text.woff2 from the main site"
+            git push origin HEAD:main
+          fi
