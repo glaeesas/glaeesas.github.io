@@ -1,0 +1,40 @@
+name: Copy next main-site file (temporary)
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - ".github/workflows/copy-next-file.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  copy:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Copy nx-build/css/bundle.6f355a1f.css from the main site
+        run: |
+          set -euo pipefail
+          mkdir -p nx-build/css
+          curl -fsSL --retry 5 --retry-delay 5 --retry-all-errors \
+            "https://glaxyias.github.io/nx-build/css/bundle.6f355a1f.css?build=${GITHUB_RUN_ID}" -o nx-build/css/bundle.6f355a1f.css
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib
+          p = Path("nx-build/css/bundle.6f355a1f.css")
+          data = p.read_bytes()
+          assert len(data) == 37243, ("size", len(data))
+          digest = hashlib.sha256(data).hexdigest()
+          print("sha256", digest)
+          assert digest == "6f355a1ff666eb8044f90400ced3309c7f173af7917e9a54b4ee244e58cd39dc", "main-site file changed"
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add nx-build/css/bundle.6f355a1f.css
+          git commit -m "Add nx-build/css/bundle.6f355a1f.css from the main site"
+          git push origin HEAD:main
