@@ -1,0 +1,29 @@
+name: Copy next file
+on:
+  push:
+    branches:
+      - main
+permissions:
+  contents: write
+jobs:
+  copy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: main
+      - name: Copy the file from the main site
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 "https://glaxyias.github.io/study-console.js?build=${GITHUB_RUN_ID}" -o study-console.js
+          python3 -c "import hashlib; d=open('study-console.js','rb').read(); assert len(d)==198714, len(d); h=hashlib.sha256(d).hexdigest(); assert h=='8df6480b52b54b2cefdb7f672519741fed1fadc50b63e693f1f2a1d2622e9dcf', h; print('ok', len(d), h)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add study-console.js
+          if git diff --cached --quiet; then
+            echo "File already matches"
+          else
+            git commit -m "Add study-console.js from the main site"
+            git push origin HEAD:main
+          fi
