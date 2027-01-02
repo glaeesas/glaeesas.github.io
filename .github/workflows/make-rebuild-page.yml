@@ -1,0 +1,20 @@
+name: Make rebuild test page
+on: [push]
+permissions:
+  contents: write
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Copy main page
+        run: |
+          set -euo pipefail
+          cp h/main.html h/rebuild.html
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add h/rebuild.html
+          git commit -m "Add fresh test page copy without main JS"
+          git push
