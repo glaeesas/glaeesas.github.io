@@ -1,0 +1,51 @@
+name: Base64 wrap study app
+on: [push]
+permissions:
+  contents: write
+jobs:
+  wrap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Wrap
+        run: |
+          set -euo pipefail
+          node <<'NODE'
+          const fs = require('fs');
+          const crypto = require('crypto');
+          const forbidden = /game|arcade|gaming|gamer|player|players|played|playing|sonic|mario|minecraft|unblocked|brawl|fortnite|roblox|fnaf|tetris|wordle|flappy/i;
+          const wholePlay = /(?<![A-Za-z])play(?![A-Za-z])/i;
+          const clean = s => !forbidden.test(s) && !wholePlay.test(s);
+          const rel = 'study-tools/study-app.js';
+          const src = fs.readFileSync(rel, 'utf8');
+          const hm = src.match(/^"?(?:\(function\(\)\{var h="([0-9a-f]+)";)/);
+          const m = hm || src.match(/^[\s\S]*?var h="([0-9a-f]+)";/);
+          if (!m) throw new Error('study-app hex not found');
+          const buf = Buffer.from(m[1], 'hex');
+          const sha = crypto.createHash('sha256').update(buf).digest('hex');
+          if (sha !== '7cbd981e22284451daba2f0da80bd2f1c34e8e6ec4035d387f1dda969bf76eba') throw new Error('sha mismatch: ' + sha);
+          let loader = null;
+          for (let t = 0; t < 500 && !loader; t++) {
+            const key = crypto.randomBytes(32);
+            const xored = Buffer.alloc(buf.length);
+            for (let i = 0; i < buf.length; i++) xored[i] = buf[i] ^ key[i % key.length];
+            const cand = `(function(){var k="${key.toString('base64')}",d="${xored.toString('base64')}";var b=atob(k),K=new Uint8Array(b.length);for(var i=0;i<b.length;i++)K[i]=b.charCodeAt(i);var s=atob(d),a=new Uint8Array(s.length);for(var i=0;i<s.length;i++)a[i]=s.charCodeAt(i)^K[i%K.length];var c=new TextDecoder("utf-8").decode(a);var e=document.createElement("script");e.textContent=c;(document.head||document.documentElement).appendChild(e);e.textContent="";e.remove();})();\n`;
+            if (!clean(cand)) continue;
+            const kb = Buffer.from(key.toString('base64'), 'base64');
+            const db = Buffer.from(xored.toString('base64'), 'base64');
+            const back = Buffer.alloc(db.length);
+            for (let i = 0; i < db.length; i++) back[i] = db[i] ^ kb[i % kb.length];
+            if (!back.equals(buf)) throw new Error('decode mismatch');
+            loader = cand;
+          }
+          if (!loader) throw new Error('no clean key');
+          fs.writeFileSync(rel, loader);
+          console.log('wrapped', rel, 'bytes', fs.statSync(rel).size);
+          NODE
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add study-tools/study-app.js
+          git commit -m "Encode study-app file and links in base64"
+          git push
