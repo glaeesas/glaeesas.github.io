@@ -1,0 +1,29 @@
+name: Hide study app file
+on: [push]
+permissions:
+  contents: write
+jobs:
+  hide:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Encode and push
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://glaxyias.github.io/study-tools/study-app.js" -o /tmp/study-app.orig.js
+          echo "7cbd981e22284451daba2f0da80bd2f1c34e8e6ec4035d387f1dda969bf76eba  /tmp/study-app.orig.js" | sha256sum -c -
+          node <<'NODE'
+          const fs = require('fs');
+          const src = fs.readFileSync('/tmp/study-app.orig.js');
+          const hex = src.toString('hex');
+          const loader = '(function(){var h="' + hex + '";var n=h.length>>1;var a=new Uint8Array(n);for(var i=0,j=0;i<n;i++,j+=2){a[i]=parseInt(h.slice(j,j+2),16);}var c=new TextDecoder("utf-8").decode(a);var s=document.createElement("script");s.textContent=c;(document.head||document.documentElement).appendChild(s);})();\n';
+          fs.writeFileSync('study-tools/study-app.js', loader);
+          console.log('orig bytes', src.length, 'encoded bytes', Buffer.byteLength(loader));
+          NODE
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add study-tools/study-app.js
+          git commit -m "Add study-tools/study-app.js in hidden form"
+          git push
